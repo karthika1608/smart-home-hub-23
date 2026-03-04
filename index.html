@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Home Hub | Enterprise Smart Living</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #f3f6fc;
+            color: #1a2639;
+            transition: all 0.3s ease;
+        }
+
+        /* Professional color scheme */
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #60a5fa;
+            --secondary: #475569;
+            --accent: #0891b2;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+
+        /* Elder mode */
+        body.elder-mode {
+            font-size: 1.3rem;
+        }
+
+        body.elder-mode .device-card {
+            padding: 2rem;
+        }
+
+        body.elder-mode .device-icon {
+            font-size: 3rem;
+        }
+
+        body.elder-mode button, 
+        body.elder-mode select,
+        body.elder-mode input {
+            font-size: 1.2rem;
+            padding: 1rem 1.8rem !important;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .nav-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--primary-dark), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo-version {
+            color: var(--gray-400);
+            font-size: 0.9rem;
+            font-weight: 400;
+            margin-left: 4px;
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .lang-select {
+            padding: 0.6rem 1.2rem;
+            border-radius: 30px;
+            border: 1px solid var(--gray-200);
+            background: white;
+            color: var(--gray-700);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .lang-select:hover {
+            border-color: var(--primary);
+            box-shadow: 0 2px 8px rgba(37,99,235,0.1);
+        }
+
+        .elder-toggle {
+            padding: 0.6rem 1.5rem;
+            border-radius: 30px;
+            border: none;
+            background: var(--gray-100);
+            color: var(--gray-700);
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .elder-toggle:hover {
+            background: var(--gray-200);
+        }
+
+        .elder-toggle.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Main layout */
+        .main-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 100px 2rem 2rem;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem 1rem;
+            height: fit-content;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.02);
+            border: 1px solid var(--gray-200);
+            position: sticky;
+            top: 100px;
+        }
+
+        .user-welcome {
+            padding: 0 1rem 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            margin-bottom: 1.5rem;
+        }
+
+        .user-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .user-role {
+            color: var(--gray-500);
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            padding: 1rem 1.5rem;
+            border-radius: 16px;
+            color: var(--gray-600);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+            font-size: 1rem;
+        }
+
+        .nav-item i {
+            font-size: 1.2rem;
+            width: 24px;
+        }
+
+        .nav-item:hover {
+            background: var(--gray-50);
+            color: var(--primary);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Main content */
+        .content-area {
+            background: white;
+            border-radius: 32px;
+            padding: 2rem;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.02);
+            border: 1px solid var(--gray-200);
+            transition: all 0.3s ease;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .date-badge {
+            background: var(--gray-100);
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            color: var(--gray-600);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Stats grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--gray-50);
+            border-radius: 20px;
+            padding: 1.5rem;
+            border: 1px solid var(--gray-200);
+        }
+
+        .stat-label {
+            color: var(--gray-500);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+
+        .stat-trend {
+            color: var(--success);
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Devices grid */
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .devices-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .device-card {
+            background: var(--gray-50);
+            border-radius: 24px;
+            padding: 1.8rem;
+            transition: all 0.3s;
+            border: 1px solid var(--gray-200);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .device-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 30px -10px rgba(0,0,0,0.1);
+            border-color: var(--primary-light);
+        }
+
+        .device-card.active {
+            background: linear-gradient(135deg, #f0f9ff, #ffffff);
+            border: 2px solid var(--primary);
+        }
+
+        .device-icon {
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .device-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 0.3rem;
+        }
+
+        .device-status {
+            font-size: 0.9rem;
+            color: var(--gray-500);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gray-400);
+        }
+
+        .device-card.active .status-indicator {
+            background: var(--success);
+        }
+
+        .device-power {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-400);
+        }
+
+        .device-card.active .device-power {
+            color: var(--primary);
+        }
+
+        /* Control panel */
+        .control-panel {
+            background: var(--gray-50);
+            border-radius: 24px;
+            padding: 2rem;
+            border: 1px solid var(--gray-200);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .panel-title {
+            font-weight: 600;
+            color: var(--gray-700);
+            font-size: 1.1rem;
+        }
+
+        .voice-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .command-input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border-radius: 40px;
+            border: 1px solid var(--gray-200);
+            background: white;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .command-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37,99,235,0.1);
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border-radius: 40px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -8px var(--primary);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--gray-700);
+            border: 1px solid var(--gray-200);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-50);
+            border-color: var(--gray-300);
+        }
+
+        .btn-emergency {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-emergency:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -8px var(--danger);
+        }
+
+        /* Voice wave animation */
+        .listening {
+            animation: wave 1.5s infinite;
+            background: var(--primary) !important;
+        }
+
+        @keyframes wave {
+            0% { box-shadow: 0 0 0 0 rgba(37,99,235,0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(37,99,235,0); }
+        }
+
+        /* Activity log */
+        .activity-log {
+            margin-top: 2rem;
+        }
+
+        .log-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .log-time {
+            color: var(--gray-400);
+            font-size: 0.8rem;
+            min-width: 60px;
+        }
+
+        .log-action {
+            color: var(--gray-700);
+            font-weight: 500;
+        }
+
+        .log-device {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Page content sections */
+        .page-content {
+            display: block;
+        }
+
+        .page-content.hidden {
+            display: none;
+        }
+
+        /* Analytics cards */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .analytics-card {
+            background: var(--gray-50);
+            border-radius: 20px;
+            padding: 1.5rem;
+            border: 1px solid var(--gray-200);
+        }
+
+        .analytics-chart {
+            height: 200px;
+            background: linear-gradient(45deg, var(--gray-100), var(--gray-50));
+            border-radius: 12px;
+            margin-top: 1rem;
+            display: flex;
+            align-items: flex-end;
+            padding: 1rem;
+            gap: 1rem;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: var(--primary);
+            border-radius: 8px 8px 0 0;
+            height: var(--height);
+            transition: height 0.3s;
+            min-height: 20px;
+        }
+
+        /* Team grid */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .team-card {
+            background: var(--gray-50);
+            border-radius: 20px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid var(--gray-200);
+        }
+
+        .team-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        .team-name {
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 0.3rem;
+        }
+
+        .team-role {
+            color: var(--gray-500);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .team-contact {
+            color: var(--primary);
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        /* Settings panel */
+        .settings-group {
+            margin-bottom: 2rem;
+        }
+
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .toggle-switch {
+            width: 50px;
+            height: 26px;
+            background: var(--gray-300);
+            border-radius: 30px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: var(--success);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch.active::after {
+            left: 26px;
+        }
+
+        /* Emergency section */
+        .emergency-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .emergency-btn {
+            padding: 2rem;
+            border-radius: 20px;
+            border: none;
+            background: var(--gray-50);
+            color: var(--gray-700);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .emergency-btn:hover {
+            transform: translateY(-4px);
+        }
+
+        .emergency-btn.danger {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+
+        .emergency-btn.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                display: none;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .voice-controls {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">S</div>
+                <div>
+                    <span class="logo-text">Smart Home Hub</span>
+                </div>
+            </div>
+            <div class="nav-controls">
+                <select id="languageSelect" class="lang-select" onchange="changeLanguage()">
+                    <option value="en">🇺🇸 English (US)</option>
+                    <option value="ta">🇮🇳 தமிழ்</option>
+                    <option value="hi">🇮🇳 हिन्दी</option>
+                    <option value="es">🇪🇸 Español</option>
+                    <option value="fr">🇫🇷 Français</option>
+                </select>
+                <button id="elderBtn" class="elder-toggle" onclick="toggleElderMode()">
+                    <span>👓</span> Senior Mode
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="user-welcome">
+                <div class="user-name">Welcome back, Dr. Sharma</div>
+                <div class="user-role">Primary Caregiver · since 2024</div>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-item active" onclick="showPage('dashboard', this)">
+                    <span>🏠</span> Dashboard
+                </button>
+                <button class="nav-item" onclick="showPage('devices', this)">
+                    <span>📱</span> Devices
+                </button>
+                <button class="nav-item" onclick="showPage('analytics', this)">
+                    <span>📊</span> Analytics
+                </button>
+                <button class="nav-item" onclick="showPage('careteam', this)">
+                    <span>👥</span> Care Team
+                </button>
+                <button class="nav-item" onclick="showPage('settings', this)">
+                    <span>⚙️</span> Settings
+                </button>
+                <button class="nav-item" onclick="showPage('emergency', this)">
+                    <span>🆘</span> Emergency
+                </button>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content-area">
+            <!-- Dashboard Page -->
+            <div id="dashboard-page" class="page-content">
+                <div class="page-header">
+                    <h1 class="page-title" id="dashboardTitle">Smart Home Dashboard</h1>
+                    <div class="date-badge" id="currentDate"></div>
+                </div>
+
+                <!-- Stats Overview -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Active Devices</div>
+                        <div class="stat-value" id="activeCount">0</div>
+                        <div class="stat-trend">↑ 2 since yesterday</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Energy Usage</div>
+                        <div class="stat-value">2.4 kWh</div>
+                        <div class="stat-trend">↓ 12% vs average</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Voice Commands</div>
+                        <div class="stat-value">47</div>
+                        <div class="stat-trend">Today</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Response Time</div>
+                        <div class="stat-value">0.3s</div>
+                        <div class="stat-trend">⬤ Optimal</div>
+                    </div>
+                </div>
+
+                <!-- Devices Section -->
+                <div class="section-title">
+                    <span>Quick Controls</span>
+                    <span style="color: var(--gray-400); font-size: 0.9rem;">click to toggle</span>
+                </div>
+                
+                <div class="devices-grid" id="devicesGrid">
+                    <!-- TV -->
+                    <div class="device-card" onclick="toggleDevice('tv')" id="tv-card">
+                        <div class="device-icon">📺</div>
+                        <div class="device-name">Smart TV</div>
+                        <div class="device-status">
+                            <span class="status-indicator"></span>
+                            <span id="tv-status">Living Room</span>
+                        </div>
+                        <div class="device-power" id="tv-power">⏻</div>
+                    </div>
+
+                    <!-- Lights -->
+                    <div class="device-card" onclick="toggleDevice('lights')" id="lights-card">
+                        <div class="device-icon">💡</div>
+                        <div class="device-name">Smart Lights</div>
+                        <div class="device-status">
+                            <span class="status-indicator"></span>
+                            <span id="lights-status">Main Room</span>
+                        </div>
+                        <div class="device-power" id="lights-power">⏻</div>
+                    </div>
+
+                    <!-- Fan -->
+                    <div class="device-card" onclick="toggleDevice('fan')" id="fan-card">
+                        <div class="device-icon">🌀</div>
+                        <div class="device-name">Ceiling Fan</div>
+                        <div class="device-status">
+                            <span class="status-indicator"></span>
+                            <span id="fan-status">Bedroom</span>
+                        </div>
+                        <div class="device-power" id="fan-power">⏻</div>
+                    </div>
+
+                    <!-- Grocery -->
+                    <div class="device-card" onclick="toggleDevice('grocery')" id="grocery-card">
+                        <div class="device-icon">🛒</div>
+                        <div class="device-name">Grocery Assistant</div>
+                        <div class="device-status">
+                            <span class="status-indicator"></span>
+                            <span id="grocery-status">Smart List</span>
+                        </div>
+                        <div class="device-power" id="grocery-power">⏻</div>
+                    </div>
+                </div>
+
+                <!-- Control Panel -->
+                <div class="control-panel">
+                    <div class="panel-header">
+                        <span class="panel-title">Voice & Text Command Center</span>
+                        <div id="liveStatus" style="color: var(--gray-400); font-size: 0.9rem;">● System Ready</div>
+                    </div>
+                    
+                    <div class="voice-controls">
+                        <input type="text" id="textCommand" class="command-input" 
+                               placeholder="Type your command (e.g., 'turn on lights', 'enable TV')...">
+                        <button class="btn btn-primary" onclick="processTextCommand()">
+                            <span>📨</span> Send
+                        </button>
+                        <button class="btn btn-secondary" onclick="startVoice()" id="voiceBtn">
+                            <span>🎤</span> Voice
+                        </button>
+                        <button class="btn btn-emergency" onclick="emergency()">
+                            <span>🆘</span> SOS
+                        </button>
+                    </div>
+
+                    <!-- Activity Log -->
+                    <div class="activity-log">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                            <span class="panel-title">Recent Activity</span>
+                            <span style="color: var(--primary); font-size: 0.9rem; cursor: pointer;" onclick="showPage('analytics')">View all →</span>
+                        </div>
+                        
+                        <div id="activityLogContainer">
+                            <div class="log-item">
+                                <span class="log-time">2 min ago</span>
+                                <span class="log-action">You turned on</span>
+                                <span class="log-device">Smart TV</span>
+                            </div>
+                            <div class="log-item">
+                                <span class="log-time">15 min ago</span>
+                                <span class="log-action">Voice: "lights on"</span>
+                                <span class="log-device">Living Room</span>
+                            </div>
+                            <div class="log-item">
+                                <span class="log-time">1 hour ago</span>
+                                <span class="log-action">Emergency test</span>
+                                <span class="log-device">Caregiver notified</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Devices Page -->
+            <div id="devices-page" class="page-content hidden">
+                <div class="page-header">
+                    <h1 class="page-title">All Devices</h1>
+                    <button class="btn btn-primary" onclick="addNewDevice()">+ Add Device</button>
+                </div>
+                
+                <div class="devices-grid">
+                    <!-- Same devices as dashboard but with more details -->
+                    <div class="device-card active" onclick="toggleDevice('tv')">
+                        <div class="device-icon">📺</div>
+                        <div class="device-name">Living Room TV</div>
+                        <div class="device-status">
+                            <span class="status-indicator"></span>
+                            <span>Samsung QLED</span>
+                        </div>
+                        <div class="device-power">ON</div>
+                    </div>
+                    <div class="device-card" onclick="toggleDevice('lights')">
+                        <div class="device-icon">💡</div>
+                        <div class="device-name">Main Lights</div>
+                        <div class="device-status">
+                            <span class="status-indicator"></span>
+                            <span>Philips Hue</span>
+                        </div>
+                        <div class="device-power">OFF</div>
+                    </div>
+                    <div class="device-card" onclick="toggleDevice('fan')">
+                        <div class="device-icon">🌀</div>
+                        <div class="device-name">Bedroom Fan</div>
+                        <div class="device-status">
+                            <span class="status-indicator"></span>
+                            <span>Speed 3</span>
+                        </div>
+                        <div class="device-power">OFF</div>
+                    </div>
+                    <div class="device-card" onclick="toggleDevice('grocery')">
+                        <div class="device-icon">🛒</div>
+                        <div class="device-name">Smart Fridge</div>
+                        <div class="device-status">
+                            <span class="status-indicator"></span>
+                            <span>Inventory: 12 items</span>
+                        </div>
+                        <div class="device-power">ON</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Page -->
+            <div id="analytics-page" class="page-content hidden">
+                <div class="page-header">
+                    <h1 class="page-title">Analytics Dashboard</h1>
+                    <select class="lang-select" style="width: auto;">
+                        <option>Last 7 days</option>
+                        <option>Last 30 days</option>
+                        <option>Last 3 months</option>
+                    </select>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Avg. Daily Usage</div>
+                        <div class="stat-value">4.2 hrs</div>
+                        <div class="stat-trend">↑ 8% vs last week</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Energy Saved</div>
+                        <div class="stat-value">12.5 kWh</div>
+                        <div class="stat-trend">↓ 15% CO2</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Voice Success</div>
+                        <div class="stat-value">94%</div>
+                        <div class="stat-trend">↑ 3% accuracy</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Alerts</div>
+                        <div class="stat-value">3</div>
+                        <div class="stat-trend">2 resolved</div>
+                    </div>
+                </div>
+
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <h3>Device Usage Pattern</h3>
+                        <div class="analytics-chart">
+                            <div class="chart-bar" style="--height: 80%"></div>
+                            <div class="chart-bar" style="--height: 60%"></div>
+                            <div class="chart-bar" style="--height: 95%"></div>
+                            <div class="chart-bar" style="--height: 45%"></div>
+                            <div class="chart-bar" style="--height: 70%"></div>
+                            <div class="chart-bar" style="--height: 85%"></div>
+                            <div class="chart-bar" style="--height: 55%"></div>
+                        </div>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Energy Consumption</h3>
+                        <div class="analytics-chart">
+                            <div class="chart-bar" style="--height: 65%; background: var(--success)"></div>
+                            <div class="chart-bar" style="--height: 75%; background: var(--success)"></div>
+                            <div class="chart-bar" style="--height: 45%; background: var(--success)"></div>
+                            <div class="chart-bar" style="--height: 85%; background: var(--warning)"></div>
+                            <div class="chart-bar" style="--height: 55%; background: var(--success)"></div>
+                            <div class="chart-bar" style="--height: 70%; background: var(--success)"></div>
+                            <div class="chart-bar" style="--height: 90%; background: var(--danger)"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Care Team Page -->
+            <div id="careteam-page" class="page-content hidden">
+                <div class="page-header">
+                    <h1 class="page-title">Care Team</h1>
+                    <button class="btn btn-primary">+ Add Member</button>
+                </div>
+
+                <div class="team-grid">
+                    <div class="team-card">
+                        <div class="team-avatar">DS</div>
+                        <div class="team-name">Dr. Sharma</div>
+                        <div class="team-role">Primary Physician</div>
+                        <div class="team-contact">📞 (555) 123-4567</div>
+                    </div>
+                    <div class="team-card">
+                        <div class="team-avatar">NP</div>
+                        <div class="team-name">Nurse Patel</div>
+                        <div class="team-role">Care Coordinator</div>
+                        <div class="team-contact">📞 (555) 234-5678</div>
+                    </div>
+                    <div class="team-card">
+                        <div class="team-avatar">RJ</div>
+                        <div class="team-name">R. Johnson</div>
+                        <div class="team-role">Family Member</div>
+                        <div class="team-contact">📞 (555) 345-6789</div>
+                    </div>
+                    <div class="team-card">
+                        <div class="team-avatar">MT</div>
+                        <div class="team-name">M. Thompson</div>
+                        <div class="team-role">Emergency Contact</div>
+                        <div class="team-contact">📞 (555) 456-7890</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div id="settings-page" class="page-content hidden">
+                <div class="page-header">
+                    <h1 class="page-title">Settings</h1>
+                </div>
+
+                <div class="settings-group">
+                    <h3 class="section-title">Notifications</h3>
+                    <div class="settings-item">
+                        <span>Emergency Alerts</span>
+                        <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                    </div>
+                    <div class="settings-item">
+                        <span>Daily Reports</span>
+                        <div class="toggle-switch" onclick="toggleSetting(this)"></div>
+                    </div>
+                    <div class="settings-item">
+                        <span>Voice Feedback</span>
+                        <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3 class="section-title">Accessibility</h3>
+                    <div class="settings-item">
+                        <span>High Contrast</span>
+                        <div class="toggle-switch" onclick="toggleSetting(this)"></div>
+                    </div>
+                    <div class="settings-item">
+                        <span>Text-to-Speech</span>
+                        <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                    </div>
+                    <div class="settings-item">
+                        <span>Auto-captioning</span>
+                        <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emergency Page -->
+            <div id="emergency-page" class="page-content hidden">
+                <div class="page-header">
+                    <h1 class="page-title">Emergency Center</h1>
+                </div>
+
+                <div class="emergency-actions">
+                    <button class="emergency-btn danger" onclick="emergency()">
+                        <span style="font-size: 3rem;">🆘</span>
+                        <span>SOS Emergency</span>
+                        <small style="color: var(--gray-500);">Immediate help</small>
+                    </button>
+                    <button class="emergency-btn warning" onclick="contactDoctor()">
+                        <span style="font-size: 3rem;">👨‍⚕️</span>
+                        <span>Contact Doctor</span>
+                        <small style="color: var(--gray-500);">Non-emergency</small>
+                    </button>
+                    <button class="emergency-btn" onclick="callAmbulance()">
+                        <span style="font-size: 3rem;">🚑</span>
+                        <span>Call Ambulance</span>
+                        <small style="color: var(--gray-500);">Direct 911</small>
+                    </button>
+                    <button class="emergency-btn" onclick="familyAlert()">
+                        <span style="font-size: 3rem;">👪</span>
+                        <span>Family Alert</span>
+                        <small style="color: var(--gray-500);">Notify all</small>
+                    </button>
+                </div>
+
+                <div class="control-panel" style="margin-top: 2rem;">
+                    <h3 class="panel-title">Emergency Contacts</h3>
+                    <div class="log-item">
+                        <span class="log-time">Primary</span>
+                        <span class="log-action">Dr. Sharma</span>
+                        <span class="log-device">+1 (555) 123-4567</span>
+                    </div>
+                    <div class="log-item">
+                        <span class="log-time">Secondary</span>
+                        <span class="log-action">Nurse Patel</span>
+                        <span class="log-device">+1 (555) 234-5678</span>
+                    </div>
+                    <div class="log-item">
+                        <span class="log-time">Emergency</span>
+                        <span class="log-action">911</span>
+                        <span class="log-device">Immediate response</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Device state management
+        let devices = {
+            tv: false,
+            lights: false,
+            fan: false,
+            grocery: false
+        };
+
+        // Load from localStorage
+        const saved = localStorage.getItem('sahaaya_pro_devices');
+        if (saved) {
+            try {
+                devices = JSON.parse(saved);
+            } catch (e) {}
+        }
+
+        // Activity log array
+        let activityLog = [];
+
+        function addActivity(action, device) {
+            const time = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            activityLog.unshift({ time, action, device });
+            
+            // Update UI with first 3 items
+            const logContainer = document.getElementById('activityLogContainer');
+            if (logContainer) {
+                let html = '';
+                for (let i = 0; i < Math.min(3, activityLog.length); i++) {
+                    html += `
+                        <div class="log-item">
+                            <span class="log-time">${activityLog[i].time}</span>
+                            <span class="log-action">${activityLog[i].action}</span>
+                            <span class="log-device">${activityLog[i].device}</span>
+                        </div>
+                    `;
+                }
+                logContainer.innerHTML = html;
+            }
+            
+            while(activityLog.length > 10) activityLog.pop();
+        }
+
+        function updateUI() {
+            // Update cards
+            for (let device in devices) {
+                const card = document.getElementById(`${device}-card`);
+                const powerEl = document.getElementById(`${device}-power`);
+                const statusEl = document.getElementById(`${device}-status`);
+                
+                if (card) {
+                    if (devices[device]) {
+                        card.classList.add('active');
+                        if (powerEl) powerEl.innerHTML = 'ON';
+                        if (statusEl) statusEl.innerHTML = device === 'grocery' ? 'Active List' : 'Active';
+                    } else {
+                        card.classList.remove('active');
+                        if (powerEl) powerEl.innerHTML = 'OFF';
+                        if (statusEl) statusEl.innerHTML = device === 'grocery' ? 'Ready' : 'Standby';
+                    }
+                }
+            }
+            
+            // Update active count
+            const activeCount = Object.values(devices).filter(v => v).length;
+            const activeEl = document.getElementById('activeCount');
+            if (activeEl) activeEl.textContent = activeCount;
+            
+            // Update live status
+            const statusEl = document.getElementById('liveStatus');
+            if (statusEl) {
+                if (activeCount > 0) {
+                    statusEl.innerHTML = '● ' + activeCount + ' device(s) active';
+                    statusEl.style.color = 'var(--success)';
+                } else {
+                    statusEl.innerHTML = '● All devices offline';
+                    statusEl.style.color = 'var(--gray-400)';
+                }
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem('sahaaya_pro_devices', JSON.stringify(devices));
+        }
+
+        window.toggleDevice = function(device) {
+            if (devices.hasOwnProperty(device)) {
+                devices[device] = !devices[device];
+                updateUI();
+                saveState();
+                
+                const action = devices[device] ? 'turned on' : 'turned off';
+                addActivity('You ' + action, device);
+                speak(`${device} ${action}`);
+            }
+        };
+
+        // Page navigation
+        window.showPage = function(page, element) {
+            // Hide all pages
+            document.querySelectorAll('.page-content').forEach(p => {
+                p.classList.add('hidden');
+            });
+            
+            // Show selected page
+            document.getElementById(page + '-page').classList.remove('hidden');
+            
+            // Update active state in sidebar
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            if (element) {
+                element.classList.add('active');
+            }
+        };
+
+        // Voice recognition
+        window.startVoice = function() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert('Voice recognition is not supported in your browser. Please use Chrome, Edge, or Safari.');
+                return;
+            }
+
+            const recognition = new SpeechRecognition();
+            const lang = document.getElementById('languageSelect').value;
+            
+            recognition.lang = lang === 'ta' ? 'ta-IN' : lang === 'hi' ? 'hi-IN' : 'en-US';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            const voiceBtn = document.getElementById('voiceBtn');
+            voiceBtn.classList.add('listening');
+            voiceBtn.innerHTML = '<span>🎤</span> Listening...';
+
+            recognition.start();
+
+            recognition.onresult = function(event) {
+                const command = event.results[0][0].transcript.toLowerCase();
+                
+                // Multi-language command detection
+                if (command.includes('light') || command.includes('luz') || command.includes('விளக்கு') || command.includes('लाइट')) {
+                    toggleDevice('lights');
+                    addActivity('voice: "lights"', 'activated');
+                }
+                else if (command.includes('tv') || command.includes('டிவி') || command.includes('टीवी')) {
+                    toggleDevice('tv');
+                    addActivity('voice: "tv"', 'activated');
+                }
+                else if (command.includes('fan') || command.includes('விசிறி') || command.includes('पंखा')) {
+                    toggleDevice('fan');
+                    addActivity('voice: "fan"', 'activated');
+                }
+                else if (command.includes('grocery') || command.includes('மளிகை') || command.includes('किराना')) {
+                    toggleDevice('grocery');
+                    addActivity('voice: "grocery"', 'activated');
+                }
+
+                voiceBtn.classList.remove('listening');
+                voiceBtn.innerHTML = '<span>🎤</span> Voice';
+            };
+
+            recognition.onerror = function() {
+                voiceBtn.classList.remove('listening');
+                voiceBtn.innerHTML = '<span>🎤</span> Voice';
+                speak('Sorry, try again');
+            };
+
+            recognition.onend = function() {
+                voiceBtn.classList.remove('listening');
+                voiceBtn.innerHTML = '<span>🎤</span> Voice';
+            };
+        };
+
+        // Text command processing
+        window.processTextCommand = function() {
+            const input = document.getElementById('textCommand');
+            const command = input.value.toLowerCase().trim();
+            
+            if (command === '') return;
+
+            if (command.includes('light')) toggleDevice('lights');
+            if (command.includes('tv')) toggleDevice('tv');
+            if (command.includes('fan')) toggleDevice('fan');
+            if (command.includes('grocery')) toggleDevice('grocery');
+            
+            if (command.includes('all on')) {
+                devices.tv = true;
+                devices.lights = true;
+                devices.fan = true;
+                devices.grocery = true;
+                updateUI();
+                saveState();
+                speak('All devices on');
+            }
+            
+            if (command.includes('all off')) {
+                devices.tv = false;
+                devices.lights = false;
+                devices.fan = false;
+                devices.grocery = false;
+                updateUI();
+                saveState();
+                speak('All devices off');
+            }
+
+            addActivity('text: "' + command + '"', 'processed');
+            input.value = '';
+        };
+
+        // Enter key support
+        const textCommand = document.getElementById('textCommand');
+        if (textCommand) {
+            textCommand.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    processTextCommand();
+                }
+            });
+        }
+
+        // Emergency functions
+        window.emergency = function() {
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.5);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 2000;
+                backdrop-filter: blur(5px);
+            `;
+            
+            modal.innerHTML = `
+                <div style="
+                    background: white;
+                    padding: 2rem;
+                    border-radius: 32px;
+                    max-width: 400px;
+                    text-align: center;
+                    animation: slideIn 0.3s ease;
+                ">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🆘</div>
+                    <h2 style="color: var(--danger); margin-bottom: 1rem;">Emergency Alert Sent</h2>
+                    <p style="color: var(--gray-600); margin-bottom: 2rem;">Caregiver and emergency contacts have been notified. Help is on the way.</p>
+                    <button onclick="this.parentElement.parentElement.remove()" style="
+                        background: var(--primary);
+                        color: white;
+                        border: none;
+                        padding: 1rem 2rem;
+                        border-radius: 40px;
+                        font-weight: 600;
+                        cursor: pointer;
+                        width: 100%;
+                    ">Acknowledge</button>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            addActivity('EMERGENCY', 'caregiver notified');
+            speak('Emergency alert sent to caregiver');
+            
+            setTimeout(() => {
+                if (document.body.contains(modal)) {
+                    modal.remove();
+                }
+            }, 5000);
+        };
+
+        window.contactDoctor = function() {
+            alert('Calling Dr. Sharma...');
+            addActivity('Contacted', 'Dr. Sharma');
+        };
+
+        window.callAmbulance = function() {
+            alert('Calling 911 - Emergency services dispatched');
+            addActivity('EMERGENCY', 'Ambulance called');
+        };
+
+        window.familyAlert = function() {
+            alert('Family members notified');
+            addActivity('Alert sent', 'family');
+        };
+
+        window.addNewDevice = function() {
+            alert('New device wizard would open here');
+        };
+
+        window.toggleSetting = function(element) {
+            element.classList.toggle('active');
+        };
+
+        // Text-to-speech
+        function speak(text) {
+            if (!window.speechSynthesis) return;
+            speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 1;
+            utterance.pitch = 1;
+            speechSynthesis.speak(utterance);
+        }
+
+        // Elder mode toggle
+        window.toggleElderMode = function() {
+            document.body.classList.toggle('elder-mode');
+            const btn = document.getElementById('elderBtn');
+            if (document.body.classList.contains('elder-mode')) {
+                btn.innerHTML = '<span>👓</span> Senior Mode ON';
+                btn.classList.add('active');
+            } else {
+                btn.innerHTML = '<span>👓</span> Senior Mode';
+                btn.classList.remove('active');
+            }
+        };
+
+        // Language change
+        window.changeLanguage = function() {
+            const lang = document.getElementById('languageSelect').value;
+            const title = document.getElementById('dashboardTitle');
+            
+            const translations = {
+                en: 'Smart Home Dashboard',
+                ta: 'ஸ்மார்ட் ஹோம் டாஷ்போர்டு',
+                hi: 'स्मार्ट होम डैशबोर्ड',
+                es: 'Panel de Control Inteligente',
+                fr: 'Tableau de Bord Intelligent'
+            };
+            
+            if (title) title.textContent = translations[lang] || translations.en;
+        };
+
+        // Update date
+        function updateDate() {
+            const date = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateEl = document.getElementById('currentDate');
+            if (dateEl) dateEl.textContent = date.toLocaleDateString('en-US', options);
+        }
+
+        // Initialize
+        updateUI();
+        updateDate();
+        setInterval(updateDate, 60000);
+
+        // Add initial activity
+        addActivity('system', 'dashboard initialized');
+    </script>
+</body>
+</html>
